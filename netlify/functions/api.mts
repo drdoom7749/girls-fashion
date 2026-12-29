@@ -1,4 +1,5 @@
 import { handlePurchasesApi } from '../../server/purchasesApi.ts';
+import { handleCompareApi } from '../../server/compareApi.ts';
 
 const MAX_BODY_BYTES = 100 * 1024;
 
@@ -32,12 +33,15 @@ export default async function handler(req: Request): Promise<Response> {
     }
   }
 
-  const result = await handlePurchasesApi({
-    method: req.method,
-    pathname: url.pathname,
-    authHeader: req.headers.get('authorization'),
-    body,
-  });
+  const result =
+    url.pathname === '/api/compare' || url.pathname === '/api/compare/'
+      ? await handleCompareApi({ method: req.method, body })
+      : await handlePurchasesApi({
+          method: req.method,
+          pathname: url.pathname,
+          authHeader: req.headers.get('authorization'),
+          body,
+        });
 
   return new Response(JSON.stringify(result.data), {
     status: result.status,

@@ -18,6 +18,7 @@ import { formatINR, isValidPhone, isValidPincode } from '../lib/validation';
 import type { Address, OrderRecord } from '../types/store';
 import { SafeImage } from '../components/SafeImage';
 import { ProductCard } from '../components/ProductCard';
+import { AuthForm } from '../components/AuthModal';
 
 export const AccountPage: React.FC = () => {
   const {
@@ -26,7 +27,7 @@ export const AccountPage: React.FC = () => {
     isAdmin,
     accountTab: tab,
     setAccountTab: setTab,
-    loginWithGoogle,
+    resendVerificationEmail,
     logout,
     refreshProfile,
     wishlist,
@@ -154,29 +155,14 @@ export const AccountPage: React.FC = () => {
     .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   if (!user) {
+    const isSignupRoute =
+      typeof window !== 'undefined' &&
+      (window.location.pathname.toLowerCase() === '/register' ||
+        window.location.pathname.toLowerCase() === '/signup');
     return (
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 space-y-12">
-        <div className="bg-gradient-to-br from-[#F7E8EF] via-[#F2EEF8] to-[#F7F0EA] rounded-3xl p-8 sm:p-12 border border-[#E9DDE2] text-center space-y-5">
-          <div className="w-14 h-14 mx-auto rounded-full bg-white flex items-center justify-center text-[#3C1F34]">
-            <UserIcon className="w-6 h-6" strokeWidth={1.6} />
-          </div>
-          <h1 className="font-display text-4xl font-semibold text-[#3C1F34]">
-            Welcome to GLAMORA
-          </h1>
-          <p className="text-sm text-[#6E5666] max-w-md mx-auto leading-relaxed">
-            Sign in with Google to save your wishlist across devices, keep shipping addresses ready,
-            track orders, and personalize your style edit.
-          </p>
-          <button
-            type="button"
-            onClick={() => void loginWithGoogle()}
-            className="px-8 py-3 rounded-full bg-[#3C1F34] hover:bg-[#532C48] text-white text-sm font-medium transition-colors cursor-pointer"
-          >
-            Sign in with Google
-          </button>
-          <p className="text-[11px] text-[#6E5666]">
-            Email &amp; password sign-in is disabled by default; enable it in Firebase Authentication if desired.
-          </p>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-14 space-y-12">
+        <div className="bg-gradient-to-br from-[#F7E8EF] via-[#F2EEF8] to-[#F7F0EA] rounded-3xl p-6 sm:p-10 border border-[#E9DDE2]">
+          <AuthForm initialMode={isSignupRoute ? 'signup' : 'signin'} />
         </div>
 
         {/* Guest Wishlist still accessible */}
@@ -231,6 +217,18 @@ export const AccountPage: React.FC = () => {
             {user.email}
             {profile?.stylePreference ? ` · Aesthetic: ${profile.stylePreference}` : ''}
           </p>
+          {!user.emailVerified && (
+            <div className="mt-2.5 inline-flex flex-wrap items-center gap-2 text-xs text-[#8C4D46] bg-[#FAF4F6] border border-[#E9DDE2] rounded-full px-3.5 py-1.5">
+              <span>Please verify your email to place orders.</span>
+              <button
+                type="button"
+                onClick={() => void resendVerificationEmail()}
+                className="font-semibold underline cursor-pointer"
+              >
+                Resend link
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2.5">

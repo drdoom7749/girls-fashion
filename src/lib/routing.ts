@@ -6,6 +6,7 @@ export interface ParsedLocation {
   filters?: Partial<FilterState>;
   accountTab?: AccountTab;
   openCart?: boolean;
+  compareQuery?: string;
 }
 
 const DEPARTMENT_TO_PATH: Record<DepartmentId | 'all' | 'new' | 'trending' | 'budget', string> = {
@@ -72,6 +73,9 @@ export function parseLocation(pathname: string, search = ''): ParsedLocation {
   if (path === '/offers' || path === '/deals') return { route: 'offers' };
   if (path === '/looks' || path === '/curated-looks') return { route: 'looks' };
   if (path === '/quiz' || path === '/style-quiz') return { route: 'quiz' };
+  if (path === '/compare' || path === '/price-compare') {
+    return { route: 'compare', compareQuery: querySearch };
+  }
   if (path === '/admin' || path === '/admin-dashboard' || path.startsWith('/admin/')) {
     return { route: 'admin' };
   }
@@ -122,6 +126,7 @@ export function buildPath(
     productId?: string | null;
     filters?: Partial<FilterState>;
     accountTab?: AccountTab;
+    compareQuery?: string;
   },
 ): string {
   switch (route) {
@@ -146,6 +151,10 @@ export function buildPath(
       return '/looks';
     case 'quiz':
       return '/quiz';
+    case 'compare': {
+      const q = opts?.compareQuery?.trim();
+      return q ? `/compare?q=${encodeURIComponent(q)}` : '/compare';
+    }
     case 'admin':
       return '/admin';
     case 'account': {

@@ -1,5 +1,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  updateProfile as updateAuthProfile,
+  type User,
+} from 'firebase/auth';
 import { ADMIN_EMAIL, auth, googleProvider } from '../lib/firebase';
 import {
   addUserWishlistItem,
@@ -60,13 +70,16 @@ const STORAGE_SEARCH_KEY = 'glamora_recent_searches_v1';
 interface StoreContextValue {
   route: PageRoute;
   selectedProductId: string | null;
+  compareQuery: string;
+  setCompareQuery: (q: string) => void;
+  openCompare: (query?: string) => void;
   accountTab: AccountTab;
   setAccountTab: (tab: AccountTab) => void;
   quickViewProduct: Product | null;
   setQuickViewProduct: (p: Product | null) => void;
   navigate: (
     route: PageRoute,
-    opts?: { productId?: string; filters?: Partial<FilterState>; accountTab?: AccountTab },
+    opts?: { productId?: string; filters?: Partial<FilterState>; accountTab?: AccountTab; compareQuery?: string },
   ) => void;
   filters: FilterState;
   setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
@@ -85,9 +98,17 @@ interface StoreContextValue {
   profile: UserProfile | null;
   authReady: boolean;
   isAdmin: boolean;
-  loginWithGoogle: () => Promise<void>;
+  loginWithGoogle: () => Promise<boolean>;
+  loginWithEmail: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  registerWithEmail: (name: string, email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  sendPasswordReset: (email: string) => Promise<{ ok: boolean; error?: string }>;
+  resendVerificationEmail: () => Promise<{ ok: boolean; error?: string }>;
   logout: () => Promise<void>;
   refreshProfile: (patch: Partial<UserProfile>) => void;
+  authModalOpen: boolean;
+  authModalMode: 'signin' | 'signup';
+  openAuthModal: (mode?: 'signin' | 'signup') => void;
+  closeAuthModal: () => void;
 
   // Cart
   cart: CartItem[];
@@ -149,6 +170,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [route, setRoute] = useState<PageRoute>(initialLoc.route);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(initialLoc.productId || null);
+  const [compareQuery, setCompareQuery] = useState<string>(initialLoc.compareQuery || '');
   const [accountTab, setAccountTab] = useState<AccountTab>(initialLoc.accountTab || 'wishlist');
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [filters, setFilters] = useState<FilterState>(() =>
@@ -177,7 +199,18 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [searchOpen, setSearchOpen] = useState(false);
   const [infoModalTopic, setInfoModalTopic] = useState<string | null>(null);
   const [promoDismissed, setPromoDismissed] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signin');
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const openAuthModal = useCallback((mode: 'signin' | 'signup' = 'signin') => {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModalOpen(false);
+  }, []);
 
   const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'info') => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
@@ -380,6 +413,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const parsed = parseLocation(window.location.pathname, window.location.search);
       setRoute(parsed.route);
       if (parsed.productId) setSelectedProductId(parsed.productId);
+      if (typeof parsed.compareQuery === 'string') setCompareQuery(parsed.compareQuery);
       if (parsed.filters) setFilters({ ...DEFAULT_FILTERS, ...parsed.filters });
       if (parsed.accountTab) setAccountTab(parsed.accountTab);
       if (parsed.openCart) setCartOpen(true);
@@ -401,9 +435,10 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const navigate = useCallback(
     (
       nextRoute: PageRoute,
-      opts?: { productId?: string; filters?: Partial<FilterState>; accountTab?: AccountTab },
+      opts?: { productId?: string; filters?: Partial<FilterState>; accountTab?: AccountTab; compareQuery?: string },
     ) => {
       if (opts?.productId) setSelectedProductId(opts.productId);
+      if (typeof opts?.compareQuery === 'string') setCompareQuery(opts.compareQuery);
       if (opts?.filters) {
         setFilters({ ...DEFAULT_FILTERS, ...opts.filters });
       }
@@ -415,11 +450,24 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           productId: opts?.productId ?? selectedProductId,
           filters: opts?.filters,
           accountTab: opts?.accountTab,
+          compareQuery: opts?.compareQuery ?? (nextRoute === 'compare' ? compareQuery : undefined),
         }),
       );
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [pushUrl, selectedProductId],
+    [compareQuery, pushUrl, selectedProductId],
+  );
+
+  const openCompare = useCallback(
+    (query = '') => {
+      const cleaned = query.trim();
+      setCompareQuery(cleaned);
+      setRoute('compare');
+      setQuickViewProduct(null);
+      pushUrl(buildPath('compare', { compareQuery: cleaned }));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [pushUrl],
   );
 
   const openDepartment = useCallback(
@@ -447,15 +495,101 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setFilters(DEFAULT_FILTERS);
   }, []);
 
-  const loginWithGoogle = useCallback(async () => {
+  const mapAuthError = (error: unknown): string => {
+    const code =
+      error && typeof error === 'object' && 'code' in error
+        ? String((error as { code?: unknown }).code || '')
+        : '';
+    switch (code) {
+      case 'auth/operation-not-allowed':
+        return 'Email & password sign-in is not enabled yet in Firebase Console. Enable it under Authentication → Sign-in method, or use Continue with Google.';
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return 'Incorrect email or password. Please check your details and try again.';
+      case 'auth/email-already-in-use':
+        return 'An account with this email already exists. Try signing in instead.';
+      case 'auth/invalid-email':
+        return 'Please enter a valid email address.';
+      case 'auth/weak-password':
+        return 'Please choose a password with at least 6 characters.';
+      case 'auth/too-many-requests':
+        return 'Too many attempts. Please wait a moment and try again.';
+      case 'auth/network-request-failed':
+        return 'Network issue. Please check your connection and try again.';
+      case 'auth/popup-blocked':
+        return 'Popup was blocked by your browser. Please allow popups for this site and try again.';
+      default:
+        return 'Authentication could not be completed. Please try again.';
+    }
+  };
+
+  const loginWithGoogle = useCallback(async (): Promise<boolean> => {
     try {
       await signInWithPopup(auth, googleProvider);
+      setAuthModalOpen(false);
       showToast('Signed in to GLAMORA', 'success');
+      return true;
     } catch (error) {
       const msg = error instanceof Error ? error.message : 'Unable to sign in.';
       if (!msg.includes('popup-closed-by-user')) {
-        showToast('Sign-in was interrupted. Please try again.', 'error');
+        showToast(mapAuthError(error), 'error');
       }
+      return false;
+    }
+  }, [showToast]);
+
+  const loginWithEmail = useCallback(
+    async (email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        await signInWithEmailAndPassword(auth, email.trim(), password);
+        setAuthModalOpen(false);
+        showToast('Signed in to GLAMORA', 'success');
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, error: mapAuthError(error) };
+      }
+    },
+    [showToast],
+  );
+
+  const registerWithEmail = useCallback(
+    async (name: string, email: string, password: string): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        const cleanName = name.trim();
+        if (cleanName) {
+          await updateAuthProfile(cred.user, { displayName: cleanName });
+        }
+        await sendEmailVerification(cred.user).catch(() => {});
+        setAuthModalOpen(false);
+        showToast('Account created! Check your inbox to verify your email.', 'success');
+        return { ok: true };
+      } catch (error) {
+        return { ok: false, error: mapAuthError(error) };
+      }
+    },
+    [showToast],
+  );
+
+  const sendPasswordReset = useCallback(async (email: string): Promise<{ ok: boolean; error?: string }> => {
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      showToast('Password reset link sent to your email.', 'success');
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: mapAuthError(error) };
+    }
+  }, [showToast]);
+
+  const resendVerificationEmail = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
+    if (!auth.currentUser) return { ok: false, error: 'Please sign in first.' };
+    try {
+      await sendEmailVerification(auth.currentUser);
+      showToast('Verification email sent. Check your inbox.', 'success');
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: mapAuthError(error) };
     }
   }, [showToast]);
 
@@ -640,6 +774,9 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const value: StoreContextValue = {
     route,
     selectedProductId,
+    compareQuery,
+    setCompareQuery,
+    openCompare,
     accountTab,
     setAccountTab: updateAccountTab,
     quickViewProduct,
@@ -659,8 +796,16 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     authReady,
     isAdmin,
     loginWithGoogle,
+    loginWithEmail,
+    registerWithEmail,
+    sendPasswordReset,
+    resendVerificationEmail,
     logout,
     refreshProfile,
+    authModalOpen,
+    authModalMode,
+    openAuthModal,
+    closeAuthModal,
     cart,
     cartCount,
     cartSubtotal,

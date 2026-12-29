@@ -97,6 +97,7 @@ export const Footer: React.FC = () => {
               <li><button type="button" onClick={() => openDepartment('new')} className="hover:text-[#3C1F34] cursor-pointer">New Arrivals</button></li>
               <li><button type="button" onClick={() => navigate('looks')} className="hover:text-[#3C1F34] cursor-pointer">Curated Looks</button></li>
               <li><button type="button" onClick={() => navigate('quiz')} className="hover:text-[#3C1F34] cursor-pointer">Style Quiz</button></li>
+              <li><button type="button" onClick={() => navigate('compare')} className="hover:text-[#3C1F34] cursor-pointer">Compare Prices</button></li>
               <li><button type="button" onClick={() => navigate('offers')} className="hover:text-[#3C1F34] cursor-pointer">Offers &amp; Combos</button></li>
               <li><button type="button" onClick={() => openDepartment('gifts')} className="hover:text-[#3C1F34] cursor-pointer">Gift Collection</button></li>
               {isAdmin && (

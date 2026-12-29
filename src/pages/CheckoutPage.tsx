@@ -20,6 +20,7 @@ export const CheckoutPage: React.FC = () => {
     user,
     profile,
     loginWithGoogle,
+    openAuthModal,
     navigate,
     showToast,
   } = useStore();
@@ -251,13 +252,22 @@ export const CheckoutPage: React.FC = () => {
               Orders and tracking updates are stored privately in your GLAMORA account.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => void loginWithGoogle()}
-            className="px-5 py-2.5 rounded-full bg-[#3C1F34] text-white text-xs font-medium whitespace-nowrap cursor-pointer"
-          >
-            Continue with Google
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => openAuthModal('signin')}
+              className="px-5 py-2.5 rounded-full bg-[#3C1F34] text-white text-xs font-medium whitespace-nowrap cursor-pointer"
+            >
+              Sign in / Create Account
+            </button>
+            <button
+              type="button"
+              onClick={() => void loginWithGoogle()}
+              className="px-4 py-2.5 rounded-full bg-white border border-[#E2D2D8] text-[#3C1F34] text-xs font-medium whitespace-nowrap cursor-pointer"
+            >
+              Google
+            </button>
+          </div>
         </div>
       )}
 

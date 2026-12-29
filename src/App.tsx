@@ -12,6 +12,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { SearchOverlay } from './components/SearchOverlay';
 import { QuickViewModal } from './components/QuickViewModal';
 import { InfoModal, ToastStack } from './components/Overlays';
+import { AuthModal } from './components/AuthModal';
 import { HomePage } from './pages/HomePage';
 import { CatalogPage } from './pages/CatalogPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
@@ -19,6 +20,7 @@ import { CheckoutPage } from './pages/CheckoutPage';
 import { AccountPage } from './pages/AccountPage';
 import { OffersPage } from './pages/OffersPage';
 import { LooksPage, StyleQuizPage } from './pages/LooksAndQuizPages';
+import { ComparePage } from './pages/ComparePage';
 import { AdminPage } from './pages/AdminPage';
 
 const StorefrontRouter: React.FC = () => {
@@ -40,6 +42,8 @@ const StorefrontRouter: React.FC = () => {
         return <LooksPage />;
       case 'quiz':
         return <StyleQuizPage />;
+      case 'compare':
+        return <ComparePage />;
       case 'admin':
         return <AdminPage />;
       case 'home':
@@ -57,6 +61,7 @@ const StorefrontRouter: React.FC = () => {
       <SearchOverlay />
       <QuickViewModal />
       <InfoModal />
+      <AuthModal />
       <ToastStack />
     </div>
   );

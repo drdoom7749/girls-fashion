@@ -14,6 +14,7 @@ export const Header: React.FC = () => {
     setSearchOpen,
     user,
     isAdmin,
+    openAuthModal,
     banners,
     promoDismissed,
     setPromoDismissed,
@@ -27,6 +28,7 @@ export const Header: React.FC = () => {
     { label: 'Makeup', action: () => openDepartment('makeup'), active: route === 'catalog' && filters.department === 'makeup' },
     { label: 'Skincare', action: () => openDepartment('skincare'), active: route === 'catalog' && filters.department === 'skincare' },
     { label: 'Accessories', action: () => openDepartment('accessories'), active: route === 'catalog' && filters.department === 'accessories' },
+    { label: 'Compare', action: () => navigate('compare'), active: route === 'compare' },
     { label: 'Offers', action: () => navigate('offers'), active: route === 'offers' },
   ];
 
@@ -43,6 +45,7 @@ export const Header: React.FC = () => {
     { label: 'New Arrivals', action: () => openDepartment('new') },
     { label: 'Curated Looks', action: () => navigate('looks') },
     { label: 'Style Quiz', action: () => navigate('quiz') },
+    { label: 'Price Compare', action: () => navigate('compare') },
     { label: 'Offers & Combos', action: () => navigate('offers') },
   ];
 
@@ -156,7 +159,16 @@ export const Header: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => navigate(isAdmin ? 'admin' : 'account')}
+                onClick={() => (user ? navigate(isAdmin ? 'admin' : 'account') : openAuthModal('signin'))}
+                aria-label={user ? 'Account' : 'Sign in'}
+                className="sm:hidden w-10 h-10 rounded-full flex items-center justify-center text-[#3C1F34] hover:bg-[#F5E6EC] transition-colors cursor-pointer"
+              >
+                <User className="w-[18px] h-[18px]" strokeWidth={1.7} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => (user ? navigate(isAdmin ? 'admin' : 'account') : openAuthModal('signin'))}
                 aria-label={user ? 'Account' : 'Sign in'}
                 className="ml-1 hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#3C1F34] hover:bg-[#532C48] text-white text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
@@ -215,10 +227,10 @@ export const Header: React.FC = () => {
             <div className="p-5 border-t border-[#E9DDE2]">
               <button
                 type="button"
-                onClick={() => handleMobileLink(() => navigate('account'))}
+                onClick={() => handleMobileLink(() => (user ? navigate('account') : openAuthModal('signin')))}
                 className="w-full py-3 rounded-full bg-[#3C1F34] text-white text-sm font-medium cursor-pointer"
               >
-                {user ? 'My Account & Orders' : 'Sign in with Google'}
+                {user ? 'My Account & Orders' : 'Sign in / Create Account'}
               </button>
             </div>
           </aside>

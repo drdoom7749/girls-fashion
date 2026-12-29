@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handlePurchasesApi } from './server/purchasesApi.ts';
+import { handleCompareApi } from './server/compareApi.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,8 +22,17 @@ async function startServer() {
     next();
   });
 
-  // Delegate all /api/* routes to the shared handler (also used by Netlify Functions)
+  // Delegate all /api/* routes to shared handlers (also used by Netlify Functions)
   app.all('/api/*', async (req: Request, res: Response) => {
+    if (req.path === '/api/compare' || req.path === '/api/compare/') {
+      const result = await handleCompareApi({
+        method: req.method,
+        body: req.body,
+      });
+      res.status(result.status).json(result.data);
+      return;
+    }
+
     const result = await handlePurchasesApi({
       method: req.method,
       pathname: req.path,

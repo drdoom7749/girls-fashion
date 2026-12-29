@@ -17,6 +17,7 @@ export type PageRoute =
   | 'offers'
   | 'looks'
   | 'quiz'
+  | 'compare'
   | 'admin';
 
 export type AccountTab = 'wishlist' | 'orders' | 'addresses' | 'profile' | 'recent';
@@ -202,4 +203,34 @@ export interface FilterState {
   minRating: number;
   maxPrice: number;
   sortBy: 'popular' | 'price_asc' | 'price_desc' | 'newest' | 'rating';
+}
+
+export interface CompareOffer {
+  store: string;
+  title: string;
+  priceNumeric: number | null;
+  priceDisplay: string;
+  originalPriceNumeric: number | null;
+  currency: string;
+  discountText: string;
+  availability: string;
+  url: string | null;
+  domain: string;
+}
+
+export interface CompareSource {
+  url: string;
+  title: string;
+  domain: string;
+}
+
+export interface CompareResponse {
+  query: string;
+  category: string;
+  searchedAt: string;
+  summary: string;
+  offers: CompareOffer[];
+  sources: CompareSource[];
+  bestPriceNumeric: number | null;
+  highestPriceNumeric: number | null;
 }

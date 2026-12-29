@@ -6,6 +6,7 @@ import {
   Plus,
   RotateCcw,
   Ruler,
+  Scale,
   ShoppingBag,
   Star,
   Trash2,
@@ -25,6 +26,7 @@ export const ProductDetailPage: React.FC = () => {
     products,
     selectedProductId,
     navigate,
+    openCompare,
     openDepartment,
     addToCart,
     isWishlisted,
@@ -386,6 +388,15 @@ export const ProductDetailPage: React.FC = () => {
             className="w-full py-3 rounded-full border border-[#3C1F34] text-[#3C1F34] hover:bg-[#FAF4F6] text-sm font-medium transition-colors cursor-pointer"
           >
             Buy Now
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openCompare(`${product.brand} ${product.name}`.trim())}
+            className="w-full py-2.5 rounded-full bg-[#FAF1F4] hover:bg-[#F3E2E8] border border-[#E5CFD7] text-[#3C1F34] text-xs font-medium inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <Scale className="w-3.5 h-3.5 text-[#9C5C54]" />
+            Compare Live Prices Across Stores
           </button>
 
           {/* Delivery PIN Check */}
