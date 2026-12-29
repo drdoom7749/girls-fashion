@@ -21,6 +21,15 @@ export const ASSETS = {
   accessories: MEDIA_ASSETS.accessoriesStillLife,
   accessoriesModel: MEDIA_ASSETS.accessoriesCafeModel,
   footwearModel: MEDIA_ASSETS.footwearWalkingModel,
+  plumVelvet: MEDIA_ASSETS.plumVelvetCoord,
+  roseSuit: MEDIA_ASSETS.roseSuitCoord,
+  chikankari: MEDIA_ASSETS.chikankariKurti,
+  glossyLip: MEDIA_ASSETS.glossyLipTint,
+  invisibleSpf: MEDIA_ASSETS.invisibleSpf,
+  goldHoops: MEDIA_ASSETS.roseGoldHoops,
+  ivoryPumps: MEDIA_ASSETS.ivoryPumps,
+  satinSleep: MEDIA_ASSETS.satinSleepSet,
+  glowBox: MEDIA_ASSETS.glowRitualBox,
 } as const;
 
 export interface DepartmentMeta {
@@ -28,6 +37,7 @@ export interface DepartmentMeta {
   label: string;
   subtitle: string;
   imageUrl?: string;
+  imageFocus?: string;
   tint: string;
   subcategories: string[];
 }
@@ -37,7 +47,8 @@ export const DEPARTMENTS: DepartmentMeta[] = [
     id: 'clothing',
     label: 'Western Wear',
     subtitle: 'Dresses, blazers, tops & co-ord sets',
-    imageUrl: ASSETS.western,
+    imageUrl: ASSETS.roseSuit,
+    imageFocus: 'object-[50%_15%]',
     tint: 'from-[#F6E8EC] to-[#EFE6F2]',
     subcategories: [
       'Midi Dresses',
@@ -58,7 +69,8 @@ export const DEPARTMENTS: DepartmentMeta[] = [
     id: 'ethnic',
     label: 'Ethnic Wear',
     subtitle: 'Organza kurtas, anarkalis & sarees',
-    imageUrl: ASSETS.ethnic,
+    imageUrl: ASSETS.chikankari,
+    imageFocus: 'object-[50%_15%]',
     tint: 'from-[#F4E9F5] to-[#F8ECEA]',
     subcategories: [
       'Kurta Sets',
@@ -76,7 +88,8 @@ export const DEPARTMENTS: DepartmentMeta[] = [
     id: 'makeup',
     label: 'Makeup',
     subtitle: 'Velvet lips, luminous skin & palettes',
-    imageUrl: ASSETS.makeupModel,
+    imageUrl: ASSETS.glossyLip,
+    imageFocus: 'object-[50%_28%]',
     tint: 'from-[#F7E6E4] to-[#EFE2EA]',
     subcategories: [
       'Matte Lipsticks',
@@ -95,7 +108,8 @@ export const DEPARTMENTS: DepartmentMeta[] = [
     id: 'skincare',
     label: 'Skincare',
     subtitle: 'Botanical serums, mists & barrier creams',
-    imageUrl: ASSETS.skincareModel,
+    imageUrl: ASSETS.invisibleSpf,
+    imageFocus: 'object-[50%_18%]',
     tint: 'from-[#F8ECEA] to-[#F3EFF6]',
     subcategories: [
       'Serums',
@@ -112,7 +126,8 @@ export const DEPARTMENTS: DepartmentMeta[] = [
     id: 'accessories',
     label: 'Accessories',
     subtitle: 'Handbags, jewellery & hair clips',
-    imageUrl: ASSETS.accessoriesModel,
+    imageUrl: ASSETS.goldHoops,
+    imageFocus: 'object-[55%_40%]',
     tint: 'from-[#F4EBE6] to-[#F3E9F0]',
     subcategories: [
       'Handbags & Mini Bags',
@@ -129,7 +144,8 @@ export const DEPARTMENTS: DepartmentMeta[] = [
     id: 'footwear',
     label: 'Footwear',
     subtitle: 'Block heels, flats, boots & sneakers',
-    imageUrl: ASSETS.footwearModel,
+    imageUrl: ASSETS.ivoryPumps,
+    imageFocus: 'object-[50%_72%]',
     tint: 'from-[#F6ECE7] to-[#EFE7EE]',
     subcategories: [
       'Block Heels',
@@ -158,7 +174,7 @@ export const DEPARTMENTS: DepartmentMeta[] = [
     id: 'gifts',
     label: 'Gift Sets',
     subtitle: 'Curated beauty & fashion gift edits',
-    imageUrl: ASSETS.makeup,
+    imageUrl: ASSETS.glowBox,
     tint: 'from-[#F7E8EF] to-[#F4EDE6]',
     subcategories: [
       'Beauty Combos',
@@ -1141,7 +1157,7 @@ export const CURATED_LOOKS: CuratedLook[] = [
     title: 'Parisian Evening Edit',
     occasion: 'Party & Dinner',
     description: 'Deep plum velvet tailoring paired with brushed rose-gold lip colour and molten hoops.',
-    imageUrl: ASSETS.hero,
+    imageUrl: ASSETS.plumVelvet,
     productIds: ['prod_plum_velvet_coord', 'prod_velvet_lipstick_duo', 'prod_rose_gold_hoops'],
     styleTag: 'Minimalist Chic',
   },

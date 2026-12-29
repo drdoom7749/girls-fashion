@@ -150,7 +150,7 @@ export const HomePage: React.FC = () => {
               <SafeImage
                 src={dept.imageUrl || ASSETS.western}
                 alt={dept.label}
-                className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+                className={`w-full h-full object-cover ${dept.imageFocus || 'object-top'} transition-transform duration-500 group-hover:scale-[1.04]`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#2D1827]/75 via-[#2D1827]/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 text-white">
