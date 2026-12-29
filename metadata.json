@@ -1,0 +1,6 @@
+{
+  "name": "GLAMORA — Your Fashion, Your Beauty, Your Style",
+  "description": "A luxury women's fashion, ethnic couture, makeup, skincare, accessories, and footwear shopping destination.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
